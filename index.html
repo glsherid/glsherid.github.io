@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Video Annotator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e4620 0%, #2d5a2f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: #1e4620;
+            color: white;
+            padding: 24px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #a8d5aa;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            padding: 24px;
+        }
+
+        .video-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .upload-area {
+            background: #f5f5f5;
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #1e4620;
+            background: #f0f0f0;
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .video-container {
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            min-height: 400px;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #1e4620;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2d5a2f;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .comment-form {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .comment-form h3 {
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .category-btn {
+            padding: 12px;
+            border: 2px solid #1e4620;
+            background: white;
+            color: #1e4620;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .category-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .category-btn.active {
+            background: #1e4620;
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1e4620;
+        }
+
+        .comments-panel {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            max-height: 800px;
+        }
+
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .comment-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .timestamp {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #1e4620;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .timestamp:hover {
+            text-decoration: underline;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .delete-btn:hover {
+            color: #b91c1c;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .comment-text {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏉 Rugby Video Annotator</h1>
+            <p>Keyboard shortcuts: Space (play/pause) | 1-5 (quick category) | Ctrl+Enter (add comment)</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div id="uploadArea" class="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <p style="font-size: 16px; color: #666; margin-bottom: 16px;">Upload a rugby game video to start annotating</p>
+                    <input type="file" id="videoInput" accept="video/*" style="display: none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('videoInput').click()">
+                        Choose Video File
+                    </button>
+                    <p style="font-size: 12px; color: #999; margin-top: 16px;">Supported: MP4, MOV, WebM</p>
+                </div>
+
+                <div id="videoContainer" class="video-container" style="display: none;">
+                    <video id="videoPlayer" controls preload="metadata"></video>
+                </div>
+
+                <div id="videoControls" class="controls" style="display: none;">
+                    <button class="btn btn-secondary" onclick="skipTime(-5)">⏪ -5s</button>
+                    <button class="btn btn-primary" id="playPauseBtn" onclick="togglePlayPause()">▶️ Play</button>
+                    <button class="btn btn-secondary" onclick="skipTime(5)">⏩ +5s</button>
+                    <button class="btn btn-secondary" onclick="changeVideo()" style="margin-left: 16px;">Change Video</button>
+                </div>
+
+                <div id="commentForm" class="comment-form" style="display: none;">
+                    <h3>Add Comment</h3>
+                    <textarea id="commentText" rows="3" placeholder="Enter comment details (optional)..."></textarea>
+                    <!-- <button class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" onclick="addComment()">
+                        Add Comment (Ctrl+Enter)
+                    </button> -->
+                    <div class="category-grid">
+                        <button class="category-btn" onclick="addComment('Tackle/Ruck')">Tackle/Ruck</button>
+                        <button class="category-btn" onclick="addComment('Scrum')">Scrum</button>
+                        <button class="category-btn" onclick="addComment('Line Out')">Line Out</button>
+                        <button class="category-btn" onclick="addComment('Foul Play')">Foul Play</button>
+                        <button class="category-btn" onclick="addComment('Open Play')">Open Play</button>
+                        <button class="category-btn" onclick="addComment('Other')">Other</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Panel -->
+            <div class="comments-panel">
+                <div class="comments-header">
+                    <h3>Comments (<span id="commentCount">0</span>)</h3>
+                    <button class="btn btn-primary btn-sm" onclick="exportComments()" style="padding: 8px 16px; font-size: 12px;">
+                        💾 Export CSV
+                    </button>
+                </div>
+                <div id="commentsList" class="comments-list">
+                    <div class="empty-state">
+                        No comments yet. Start annotating!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let video = document.getElementById('videoPlayer');
+        let comments = [];
+
+        // Handle video upload
+        document.getElementById('videoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                video.src = url;
+                
+                document.getElementById('uploadArea').style.display = 'none';
+                document.getElementById('videoContainer').style.display = 'block';
+                document.getElementById('videoControls').style.display = 'flex';
+                document.getElementById('commentForm').style.display = 'block';
+            }
+        });
+
+        // Format time
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 100);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Play/Pause
+        function togglePlayPause() {
+            if (video.paused) {
+                video.play();
+                document.getElementById('playPauseBtn').innerHTML = '⏸️ Pause';
+            } else {
+                video.pause();
+                document.getElementById('playPauseBtn').innerHTML = '▶️ Play';
+            }
+        }
+
+        // Skip time
+        function skipTime(seconds) {
+            video.currentTime += seconds;
+        }
+
+        // Add comment
+        function addComment(category) {
+            const text = document.getElementById('commentText').value.trim();
+            const cat = category || 'Other';
+            
+            if (!cat && !text) return;
+
+            const timestamp = video.currentTime;
+            const comment = {
+                id: Date.now(),
+                timestamp: timestamp,
+                timeFormatted: formatTime(timestamp),
+                category: cat,
+                text: text
+            };
+
+            comments.push(comment);
+            comments.sort((a, b) => a.timestamp - b.timestamp);
+            
+            document.getElementById('commentText').value = '';
+            renderComments();
+        }
+
+        // Delete comment
+        function deleteComment(id) {
+            comments = comments.filter(c => c.id !== id);
+            renderComments();
+        }
+
+        // Seek to timestamp
+        function seekTo(timestamp) {
+            video.currentTime = timestamp;
+        }
+
+        // Render comments
+        function renderComments() {
+            const list = document.getElementById('commentsList');
+            document.getElementById('commentCount').textContent = comments.length;
+
+            if (comments.length === 0) {
+                list.innerHTML = '<div class="empty-state">No comments yet. Start annotating!</div>';
+                return;
+            }
+
+            list.innerHTML = comments.map(c => {
+                const textHTML = c.text ? '<p class="comment-text">' + c.text + '</p>' : '';
+                return '<div class="comment-item">' +
+                    '<div class="comment-header">' +
+                    '<span class="timestamp" onclick="seekTo(' + c.timestamp + ')">' + c.timeFormatted + '</span>' +
+                    '<button class="delete-btn" onclick="deleteComment(' + c.id + ')">🗑️</button>' +
+                    '</div>' +
+                    '<span class="category-badge">' + c.category + '</span>' +
+                    textHTML +
+                    '</div>';
+            }).join('');
+        }
+
+        // Export to CSV
+        function exportComments() {
+            if (comments.length === 0) {
+                alert('No comments to export!');
+                return;
+            }
+
+            const csv = ['Timestamp,Category,Comment']
+                .concat(comments.map(c => `${c.timeFormatted},"${c.category}","${c.text.replace(/"/g, '""')}"`))
+                .join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rugby-annotations.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Change video
+        function changeVideo() {
+            if (confirm('Change video? This will clear all comments.')) {
+                video.src = '';
+                comments = [];
+                document.getElementById('uploadArea').style.display = 'block';
+                document.getElementById('videoContainer').style.display = 'none';
+                document.getElementById('videoControls').style.display = 'none';
+                document.getElementById('commentForm').style.display = 'none';
+                renderComments();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (!video.src) return;
+
+            // Ignore if typing in textarea
+            if (e.target.tagName === 'TEXTAREA') {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    addComment();
+                }
+                return;
+            }
+
+            // Space to play/pause
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+
+            // Number keys for categories
+            const categories = ['Tackle/Ruck', 'Scrum', 'Line Out', 'Foul Play', 'Open Play', 'Other'];
+            if (e.key >= '1' && e.key <= '5') {
+                e.preventDefault();
+                addComment(categories[parseInt(e.key) - 1]);
+            }
+        });
+
+        // Update play button on video state change
+        video.addEventListener('play', () => {
+            document.getElementById('playPauseBtn').innerHTML = '⏸️ Pause';
+        });
+
+        video.addEventListener('pause', () => {
+            document.getElementById('playPauseBtn').innerHTML = '▶️ Play';
+        });
+    </script>
+</body>
+</html>
